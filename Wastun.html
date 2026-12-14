@@ -1,0 +1,1630 @@
+html
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planlos? 🤔 – Was tun?</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --bg:#0b0d17; --bg2:#111527; --card:#121729; --line:#252b45;
+  --txt:#e7e9f5; --muted:#8b93b0;
+  --accent:#7c5cff; --accent2:#22d3ee;
+  --ok:#34d399; --warn:#f59e0b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:radial-gradient(1200px 700px at 15% -10%, #1a1f3a 0%, var(--bg) 55%) no-repeat, var(--bg);
+  background-attachment:fixed;
+  color:var(--txt); min-height:100vh; padding-bottom:70px;
+  -webkit-font-smoothing:antialiased;
+}
+header{text-align:center;padding:36px 16px 20px}
+h1{font-size:clamp(26px,5vw,42px);margin:0 0 8px;letter-spacing:-.6px;font-weight:800}
+h1 span{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:15px;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px;display:flex;flex-direction:column;gap:18px}
+.panel{
+  background:linear-gradient(180deg,#141a2e,#101423);
+  border:1px solid var(--line);border-radius:18px;padding:18px;
+  box-shadow:0 10px 30px rgba(0,0,0,.35);
+}
+.panel h2{margin:0 0 14px;font-size:18px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:16px}
+.field{display:flex;flex-direction:column;gap:8px;min-width:0}
+.field label{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:.2px}
+.val{color:var(--accent2);font-weight:700}
+input[type=range]{width:100%;accent-color:var(--accent);height:26px;cursor:pointer}
+select,input[type=number]{
+  background:#0e1222;color:var(--txt);border:1px solid var(--line);
+  border-radius:10px;padding:9px 10px;font-size:14px;font-family:inherit;width:100%;
+}
+select:focus,input:focus{outline:2px solid rgba(124,92,255,.45);outline-offset:1px;border-color:var(--accent)}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{
+  width:40px;height:40px;border-radius:10px;border:1px solid var(--line);
+  background:#0e1222;color:var(--txt);font-size:19px;cursor:pointer;flex:0 0 auto;
+  transition:.15s;font-family:inherit;
+}
+.stepper button:hover{border-color:var(--accent);color:var(--accent)}
+.stepper .num{flex:1;text-align:center;font-size:19px;font-weight:800;color:var(--accent2);min-width:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  border:1px solid var(--line);background:#0e1222;color:var(--muted);
+  padding:8px 13px;border-radius:999px;font-size:13px;cursor:pointer;
+  transition:.15s;font-weight:600;font-family:inherit;
+}
+.chip:hover{border-color:#3a4266;color:var(--txt)}
+.chip.on{
+  background:linear-gradient(135deg,var(--accent),#5b45c9);
+  border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(124,92,255,.35);
+}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.btn{
+  background:linear-gradient(135deg,var(--accent),#5b45c9);
+  border:none;color:#fff;padding:11px 18px;border-radius:12px;
+  font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;
+  transition:.15s;box-shadow:0 6px 18px rgba(124,92,255,.3);
+}
+.btn:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 9px 22px rgba(124,92,255,.42)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+.btn.ghost{
+  background:#0e1222;color:var(--muted);border:1px solid var(--line);
+  box-shadow:none;font-weight:600;
+}
+.btn.ghost:hover{border-color:var(--accent);color:var(--txt)}
+.btn.small{padding:8px 13px;font-size:13px;border-radius:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(305px,1fr));gap:14px}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;
+  display:flex;flex-direction:column;gap:10px;transition:.18s;
+  animation:fadeIn .28s ease;
+}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card:hover{border-color:#3a4266;transform:translateY(-2px)}
+.card-top{display:flex;gap:11px;align-items:flex-start}
+.emoji{
+  font-size:23px;width:46px;height:46px;flex:0 0 auto;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#1c2340,#161b2e);
+  border:1px solid var(--line);border-radius:13px;
+}
+.card-head{flex:1;min-width:0}
+.card-head h3{margin:0 0 5px;font-size:15.5px;line-height:1.25;font-weight:700}
+.meta{display:flex;flex-wrap:wrap;gap:6px;font-size:11.5px;color:var(--muted);align-items:center}
+.badge{
+  padding:3px 8px;border-radius:999px;font-weight:700;font-size:11px;
+  white-space:nowrap;
+}
+.match{
+  font-size:12px;font-weight:800;padding:4px 9px;border-radius:999px;
+  background:rgba(124,92,255,.16);color:#b9a8ff;
+  border:1px solid rgba(124,92,255,.35);white-space:nowrap;flex:0 0 auto;
+}
+.desc{margin:0;font-size:13.5px;color:#b6bdd8;line-height:1.45}
+.card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:auto}
+.stars{display:flex;gap:3px}
+.stars button{
+  background:none;border:none;font-size:21px;cursor:pointer;color:#39405a;
+  padding:0;line-height:1;transition:.12s;font-family:inherit;
+}
+.stars button:hover{transform:scale(1.18);color:#8b93b0}
+.stars button.on{color:#fbbf24}
+.rated-txt{font-size:11.5px;color:var(--muted)}
+.empty{
+  grid-column:1/-1;text-align:center;padding:26px 14px;
+  background:#101423;border:1px dashed var(--line);border-radius:16px;
+}
+.empty-emoji{font-size:38px;margin-bottom:6px}
+.empty h3{margin:0 0 8px;font-size:17px}
+.empty p{margin:0 0 16px;color:var(--muted);font-size:13.5px}
+.empty-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#learned{font-size:12.5px;color:var(--muted);margin:-4px 0 14px}
+.map-controls{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.map-controls label{font-size:13px;color:var(--muted);font-weight:600;display:flex;flex-direction:column;gap:4px;flex:1;min-width:200px}
+.addr-row{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.addr-row input[type=text]{
+  flex:1;min-width:200px;
+  background:#0e1222;color:var(--txt);
+  border:1px solid var(--line);border-radius:10px;
+  padding:10px 12px;font-size:14px;font-family:inherit;
+}
+.addr-row input[type=text]:focus{outline:2px solid rgba(124,92,255,.45);outline-offset:1px;border-color:var(--accent)}
+.loc-status{
+  font-size:12.5px;color:var(--muted);margin:0 0 14px;line-height:1.55;
+  min-height:1.4em;
+}
+.loc-status .ok{color:var(--ok);font-weight:700}
+.loc-status .bad{color:var(--warn);font-weight:700}
+.loc-status b{color:var(--txt)}
+#mapWrap{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+#map{height:460px;width:100%;background:#0e1222}
+@media(max-width:640px){#map{height:340px}}
+.map-empty{
+  position:absolute;left:12px;right:12px;bottom:12px;z-index:750;
+  pointer-events:none;display:flex;justify-content:center;
+}
+.map-empty:empty{display:none}
+.hint{
+  background:rgba(11,13,23,.93);border:1px solid var(--line);
+  border-radius:12px;padding:10px 15px;font-size:13.2px;color:var(--txt);
+  text-align:center;max-width:540px;backdrop-filter:blur(6px);
+  line-height:1.5;box-shadow:0 8px 26px rgba(0,0,0,.5);
+}
+.spinner{
+  display:inline-block;width:12px;height:12px;border-radius:50%;
+  border:2px solid rgba(124,92,255,.3);border-top-color:var(--accent);
+  animation:spin .8s linear infinite;vertical-align:-2px;margin-right:6px;
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+.legend{display:flex;flex-wrap:wrap;gap:11px;margin:12px 0 0;font-size:12px;color:var(--muted)}
+.lg{display:flex;align-items:center;gap:6px}
+.lg i{width:10px;height:10px;border-radius:50%;display:inline-block;flex:0 0 auto}
+.spot-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:10px;margin-top:14px}
+.spot-item{
+  display:flex;gap:10px;align-items:center;background:var(--card);
+  border:1px solid var(--line);border-radius:12px;padding:10px 12px;
+  cursor:pointer;text-align:left;color:var(--txt);font-family:inherit;
+  transition:.15s;width:100%;
+}
+.spot-item:hover{border-color:var(--accent);transform:translateY(-1px)}
+.spot-emoji{
+  width:34px;height:34px;flex:0 0 auto;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+}
+.spot-txt{display:flex;flex-direction:column;min-width:0;gap:2px}
+.spot-txt b{font-size:13.2px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spot-txt small{font-size:11.5px;color:var(--muted)}
+.spot-pin{background:none!important;border:none!important}
+.pin{
+  width:30px;height:30px;border-radius:50%;background:var(--c);
+  display:flex;align-items:center;justify-content:center;font-size:14px;
+  box-shadow:0 3px 12px rgba(0,0,0,.55);
+  border:2px solid rgba(11,13,23,.9);
+}
+.me-wrap{background:none!important;border:none!important}
+.me{
+  width:18px;height:18px;border-radius:50%;background:var(--accent2);
+  border:3px solid #fff;box-shadow:0 0 0 6px rgba(34,211,238,.22);
+  animation:pulse 2s ease-in-out infinite;
+}
+.me-ip{
+  background:var(--warn);
+  box-shadow:0 0 0 6px rgba(245,158,11,.22);
+  animation:none;border:3px dashed #fff;
+}
+.me-manual{
+  background:#a78bfa;
+  box-shadow:0 0 0 6px rgba(167,139,250,.22);
+  animation:none;
+}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 5px rgba(34,211,238,.22)}50%{box-shadow:0 0 0 11px rgba(34,211,238,.06)}}
+.leaflet-container{background:#0e1222;font-family:inherit}
+.leaflet-popup-content-wrapper{background:#121729;color:var(--txt);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.leaflet-popup-tip{background:#121729}
+.leaflet-popup-content{margin:13px 15px;font-size:13.5px;line-height:1.5}
+.leaflet-popup-content a{color:var(--accent2)}
+.leaflet-control-attribution{background:rgba(11,13,23,.85)!important;color:#8b93b0!important;font-size:10px}
+.leaflet-control-attribution a{color:var(--accent2)!important}
+.leaflet-bar a{background:#121729!important;color:var(--txt)!important;border-bottom-color:var(--line)!important}
+.leaflet-bar a:hover{background:#1a2138!important}
+.pop strong{font-size:14.5px;display:block;margin-bottom:4px}
+.pop-meta{color:var(--muted);font-size:12.5px;margin-bottom:6px}
+.pop-desc{font-size:12.5px;color:#b6bdd8;margin-bottom:5px}
+.pop-route{display:inline-block;margin-top:7px;font-weight:700;font-size:12.5px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:26px 16px 10px;line-height:1.6}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Planlos? <span>Nie wieder.</span></h1>
+  <p class="sub">Sag mir, was du hast – ich sag dir, was du tun kannst.</p>
+</header>
+
+<div class="wrap">
+
+  <section class="panel">
+    <h2>🎛️ Deine Filter</h2>
+    <div class="filters">
+      <div class="field">
+        <label>👥 Personen</label>
+        <div class="stepper">
+          <button id="pMinus" type="button" aria-label="weniger Personen">−</button>
+          <div class="num" id="peopleVal">2</div>
+          <button id="pPlus" type="button" aria-label="mehr Personen">+</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>💰 Budget pro Person: <span class="val" id="budgetVal">25 €</span></label>
+        <input type="range" id="budget" min="0" max="120" step="5" value="25">
+      </div>
+
+      <div class="field">
+        <label>⏱️ Zeit: <span class="val" id="durVal">3 Std</span></label>
+        <input type="range" id="duration" min="30" max="480" step="15" value="180">
+      </div>
+
+      <div class="field">
+        <label>🕐 Tageszeit</label>
+        <select id="tod">
+          <option value="any">Egal</option>
+          <option value="m">Morgen (6–11)</option>
+          <option value="d">Mittag (11–14)</option>
+          <option value="a">Nachmittag (14–17)</option>
+          <option value="e">Abend (17–21)</option>
+          <option value="n">Nacht (21–6)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>🏠 Drinnen oder draußen?</label>
+        <select id="indoor">
+          <option value="any">Egal</option>
+          <option value="in">Drinnen</option>
+          <option value="out">Draußen</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>🎂 Alter: <span class="val" id="ageVal">25</span></label>
+        <input type="range" id="age" min="6" max="99" step="1" value="25">
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:16px">
+      <label>🏷️ Kategorien (nichts ausgewählt = alle)</label>
+      <div class="chips" id="chips"></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>✨ Deine Vorschläge <span id="resultsCount" class="muted small"></span></h2>
+    <div id="learned"></div>
+    <div class="actions">
+      <button id="shuffleBtn" class="btn">🎲 Überrasch mich</button>
+      <button id="resortBtn" class="btn ghost">🔄 Nach Bewertung neu sortieren</button>
+      <button id="clearRatings" class="btn ghost">🗑️ Bewertungen löschen</button>
+    </div>
+    <div id="results" class="grid"></div>
+  </section>
+
+  <section class="panel">
+    <h2>🗺️ Geile Spots &amp; Feste in deiner Nähe</h2>
+    <p class="muted small" style="margin:0">
+      Echte OpenStreetMap-Daten: Aussichtspunkte, Gipfel, Türme, Burgen, besondere Bänke mit Aussicht,
+      Picknickplätze, Festplätze (Dorffeste!), Marktplätze und Eventlocations.
+    </p>
+
+    <div class="map-controls">
+      <label>Umkreis: <span class="val" id="radiusVal">10 km</span>
+        <input type="range" id="radius" min="1" max="30" step="1" value="10">
+      </label>
+      <button id="loadSpots" class="btn">📍 Meinen Standort &amp; Spots laden</button>
+    </div>
+
+    <div class="addr-row">
+      <input type="text" id="addrInput" placeholder="Oder Adresse / Ort eingeben – z.B. Hauptstraße 1, Musterstadt" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button type="button" id="addrBtn" class="btn ghost">🔍 Ort suchen</button>
+    </div>
+    <div id="locStatus" class="loc-status"></div>
+
+    <div id="mapWrap">
+      <div id="map"></div>
+      <div id="mapEmpty" class="map-empty"></div>
+    </div>
+
+    <div id="legend" class="legend"></div>
+    <div id="spotList" class="spot-list"></div>
+  </section>
+
+</div>
+
+<footer>
+  Spots &amp; Festplätze: © OpenStreetMap-Mitwirkende (Overpass API) · Karte: Leaflet<br>
+  Live-Termine für Dorffeste stehen nicht in OpenStreetMap – die Karte zeigt dir die Plätze, wo sie stattfinden.
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ══════════════════ 1. KATEGORIEN ══════════════════ */
+const CATS = {
+  natur:    {label:'Natur',     emoji:'🌳'},
+  kultur:   {label:'Kultur',    emoji:'🏛️'},
+  sport:    {label:'Sport',     emoji:'🏃'},
+  food:     {label:'Essen',     emoji:'🍕'},
+  social:   {label:'Sozial',    emoji:'🫂'},
+  kreativ:  {label:'Kreativ',   emoji:'🎨'},
+  relax:    {label:'Relax',     emoji:'🧘'},
+  abenteuer:{label:'Abenteuer', emoji:'🧭'},
+  indoor:   {label:'Drinnen',   emoji:'🎳'},
+  lernen:   {label:'Lernen',    emoji:'📚'}
+};
+const CAT_COLORS = {
+  natur:'#34d399', kultur:'#a78bfa', sport:'#f87171', food:'#fbbf24',
+  social:'#60a5fa', kreativ:'#f472b6', relax:'#22d3ee', abenteuer:'#fb923c',
+  indoor:'#94a3b8', lernen:'#4ade80'
+};
+
+/* ══════════════════ 2. AKTIVITÄTEN ══════════════════ */
+const RAW = [
+["Wanderung zum Aussichtspunkt","🥾","natur",0,180,0,"mdae",0,99,"Rauf auf den nächsten Hügel – oben wartet die Aussicht."],
+["Picknick im Grünen","🧺","natur",8,90,0,"dae",0,99,"Decke aus, Brot raus, Wiese genießen."],
+["Sonnenaufgang am See","🌅","natur",0,60,0,"m",0,99,"Früh raus, Decke mit, Licht gucken."],
+["Waldspaziergang mit Baumarten-Bestimmen","🌲","natur",0,120,0,"mdae",0,99,"Zehn Bäume erkennen – klingt langweilig, ist aber ein Quiz."],
+["Sternegucken draußen","✨","natur",0,90,0,"en",0,99,"Decke, Thermoskanne, Blick nach oben."],
+["Fahrradtour ins Grüne","🚴","natur",0,180,0,"mdae",8,99,"Raus aus dem Ort, irgendwohin, wo es ruhig ist."],
+["Barfußpfad laufen","🦶","natur",0,60,0,"mdae",4,99,"Kies, Matsch, Gras – barfuß fühlt sich alles anders an."],
+["Kräuter sammeln und bestimmen","🌿","natur",5,120,0,"mda",0,99,"Wiese absuchen, App zücken, mitnehmen was du kennst."],
+["Flussufer erkunden","🏞️","natur",0,120,0,"mdae",0,99,"Steine hüpfen lassen, Fische suchen, Füße rein."],
+["Vogelfrühwanderung","🐦","natur",0,120,0,"m",6,99,"Früh dran sein zahlt sich aus – die Vögel sind noch wach."],
+["Sonnenuntergang mit Decke","🌇","natur",0,60,0,"e",0,99,"Den Tag mit einem guten Platz und schlechtem Wetter abschließen."],
+["Pilzesuche im Wald","🍄","natur",0,150,0,"mda",6,99,"Nur anschauen, nichts essen, was du nicht sicher kennst."],
+
+["Kleines Stadtmuseum","🏛️","kultur",8,90,1,"mdae",0,99,"Die Ausstellung, an der du sonst immer vorbeiläufst."],
+["Street-Art-Tour","🎨","kultur",0,90,0,"mdae",6,99,"Graffiti, Sticker, Wandbilder – die Stadt als Galerie."],
+["Alte Burgruine erkunden","🏰","kultur",5,120,0,"mdae",0,99,"Steine, Aussicht, ein bisschen Geschichte."],
+["Dorffest besuchen","🎪","kultur",15,180,0,"dae",0,99,"Blasmusik, Bratwurst, Vereinsleben pur."],
+["Flohmarkt durchstöbern","🪙","kultur",10,120,0,"mda",0,99,"Fünf Euro, drei Schätze und eine Story."],
+["Heimatkundlicher Rundweg","🚶","kultur",0,120,0,"mdae",0,99,"Schilder lesen, die du sonst ignoriert hättest."],
+["Lesung in der Bibliothek","🎙️","kultur",0,90,1,"e",6,99,"Kostenlos reinhören und danach ein Buch mitnehmen."],
+["Laientheater im Dorfhaus","🎭","kultur",15,150,1,"e",8,99,"Dorfbühne bedeutet: Mut, Chaos und gute Abende."],
+["Stadtführung mit Geschichte","🗺️","kultur",10,120,0,"mdae",0,99,"Geschichten, die nicht auf Wikipedia stehen."],
+["Altes Handwerk in der Werkstatt","🔨","kultur",5,90,1,"mda",8,99,"Zuschauen, anfassen, selbst probieren."],
+["Fotoausstellung im Rathaus","🖼️","kultur",0,60,1,"mda",0,99,"Kurz rein, umschauen, mitreden können."],
+["Sagenweg wandern","👻","kultur",0,150,0,"mdae",8,99,"Die dunkle Variante des Wanderwegs – mit Geschichten."],
+
+["Bolzplatz-Kick","⚽","sport",0,90,0,"mdae",6,99,"Wer zuerst drei Tore schießt, bestimmt das nächste Ziel."],
+["Tischtennis im Park","🏓","sport",0,60,0,"mdae",6,99,"Platten gibt es in fast jedem Ort – Schläger mitbringen."],
+["Laufrunde drehen","🏃","sport",0,45,0,"mde",8,99,"Zwei Kilometer, ein Ziel: schneller als letzte Woche."],
+["Bouldern in der Halle","🧗","sport",18,120,1,"mdae",8,99,"Klettern ohne Seil über weichen Matten."],
+["Schwimmen im Freibad","🏊","sport",8,120,0,"mda",4,99,"Bahn ziehen, dann aufs Handtuch."],
+["Fahrradtour mit Steigung","🚵","sport",0,180,0,"mdae",12,99,"Such dir den fiesesten Hügel der Umgebung."],
+["Badminton im Park","🏸","sport",0,60,0,"mda",6,99,"Netz aufspannen oder einfach so hin- und herschlagen."],
+["Slackline aufbauen","🪢","sport",0,60,0,"mda",8,99,"Zwei Bäume, ein Band, viel Gleichgewicht."],
+["Tretboot leihen","🛶","sport",15,90,0,"mda",4,99,"Langsam übers Wasser strampeln."],
+["Skateboard oder Inlines fahren","🛹","sport",0,90,0,"mda",8,99,"Runden drehen, bis die Füße brennen."],
+["Beachvolleyball","🏐","sport",5,90,0,"mda",10,99,"Sandfeld suchen und Team aus dem Nichts gründen."],
+["Yoga im Park","🧘‍♀️","sport",0,60,0,"me",10,99,"Matte mitnehmen – zehn Minuten reichen schon."],
+
+["Backen mit Freunden","🍪","food",12,150,1,"dae",4,99,"Teig anrühren, Bleche füllen, Reste wegfuttern."],
+["Kochduell: drei Gänge","🍳","food",20,180,1,"e",10,99,"Gleiche Zutaten, zwei Teams, ein Sieger."],
+["Streetfood-Tour","🌮","food",18,120,0,"dae",0,99,"Vier Stände, vier Portionen, ein Abend."],
+["Eis essen und Dorf erkunden","🍦","food",6,60,0,"mda",0,99,"Mit zwei Kugeln durch die Straßen schlendern."],
+["Grillabend im Park","🔥","food",15,150,0,"e",0,99,"Einweggrill oder Grillstelle – Hauptsache draußen."],
+["Probierteller beim Winzer","🍷","food",22,120,0,"dae",16,99,"Vier Gläser, vier Minuten am Tisch – und ein Fazit."],
+["Pizza aus dem selbstgebauten Ofen","🍕","food",10,120,1,"dae",6,99,"Teig selbst machen ist der halbe Spaß."],
+["Wochenmarkt-Bummel","🥕","food",12,90,0,"m",0,99,"Früh hin, probieren, mitnehmen, was gut aussieht."],
+["Kaffee & Kuchen in der Bäckerei","☕","food",7,60,1,"mda",0,99,"Fensterplatz, Zeitung, dritter Kaffee."],
+["Kochkurs im Gemeindehaus","👩‍🍳","food",25,180,1,"e",12,99,"Gemeinsam kochen, gemeinsam essen, Rezept mitnehmen."],
+["Picknick mit Selbstgemachtem","🥖","food",12,120,0,"dae",0,99,"Alles selbst gemacht – auch das Brot."],
+["Brauereibesichtigung","🍺","food",20,150,1,"dae",16,99,"Hopfengeruch, Kupferkessel, Verkostung."],
+
+["Dorf-Quizabend","❓","social",5,120,1,"e",10,99,"Vier gegen vier, Fragen über deine eigene Umgebung."],
+["Spieleabend mit Brettspielen","🎲","social",5,150,1,"den",8,99,"Ein Spiel, das alle kennen, und eines, das keiner kennt."],
+["Hofcafé besuchen","🍰","social",6,90,0,"mda",0,99,"Kuchen von Nachbarn, Tische im Garten."],
+["Singabend im Gemeindehaus","🎵","social",0,120,1,"e",0,99,"Nicht schön singen – laut singen zählt."],
+["Freiwillig einen Nachmittag helfen","🤝","social",0,180,0,"mda",12,99,"Verein, Nachbar, Tierheim – irgendwo fehlt immer jemand."],
+["Skat- oder Doppelkopfrunde","🃏","social",0,150,1,"e",18,99,"Drei Alte, eine Runde – und du bist drin."],
+["Vereinsabend im Sportheim","🏟️","social",5,120,1,"en",16,99,"Darts, Karten, Pommes, Vereinsgerüchte."],
+["Tauschbörse besuchen","👕","social",0,120,1,"mda",0,99,"Bring ein Teil, nimm ein Teil."],
+["Karaoke im Dorfkrug","🎤","social",8,150,1,"en",16,99,"Mutige singen, alle anderen klatschen."],
+["Wanderung mit Freunden","🥾","social",0,180,0,"mdae",6,99,"Reden, laufen, abkürzen, wiederfinden."],
+["Blinder Koffer: Überraschungstour","🎁","social",10,180,0,"mda",12,99,"Jemand plant, du folgst – du weißt nur die Uhrzeit."],
+["Gemeinsames Frühstück","🍳","social",10,90,1,"m",0,99,"Brötchen, Aufschnitt, Diskussion über die Welt."],
+
+["Töpfern","🏺","kreativ",15,150,1,"mda",6,99,"Dreckige Hände, schiefes Ergebnis, trotzdem stolz."],
+["Aquarell malen in der Natur","🖌️","kreativ",12,150,0,"mda",6,99,"Ein Motiv, zwei Farben, keine Erwartungen."],
+["Foto-Challenge: zehn Motive","📸","kreativ",0,120,0,"mdae",8,99,"Zehn Begriffe, zehn Bilder – Handy reicht."],
+["Sprayen lernen","🎨","kreativ",15,120,1,"dae",12,99,"Schablonen, Dosen, legale Flächen – nicht die Hauswand."],
+["Improvisieren mit Haushaltsdingen","🔧","kreativ",0,120,1,"dae",8,99,"Was kann man aus Klopapierrolle, Draht und Kerze bauen?"],
+["Eigene Tonspur aufnehmen","🎹","kreativ",5,120,1,"dae",10,99,"Handy, Kopfhörer, ein Sound – fertig ist der Track."],
+["Kalligrafie ausprobieren","✒️","kreativ",8,120,1,"dae",8,99,"Langsam schreiben ist überraschend entspannend."],
+["Mini-Ausstellung im eigenen Fenster","🪟","kreativ",0,120,0,"mda",6,99,"Zwei Bilder ins Fenster, die Nachbarn werden Zuschauer."],
+["Comic zeichnen","✏️","kreativ",0,120,1,"den",8,99,"Drei Panels, eine Pointe – mehr braucht es nicht."],
+["DIY: Möbel aufmöbeln","🪑","kreativ",15,180,1,"dae",12,99,"Altes Teil abschleifen und neu streichen."],
+["Siebdruck-Workshop","🖨️","kreativ",20,150,1,"mda",12,99,"Eigenes Motiv auf Stoff drucken."],
+["Skulptur aus Naturmaterialien","🌰","kreativ",0,120,0,"mda",4,99,"Steine, Äste, Blätter – bauen und stehen lassen."],
+
+["Therme & Sauna","♨️","relax",25,180,1,"mdae",16,99,"Warmes Wasser, danach alles vergessen."],
+["Hängematte im Wald","🌿","relax",0,90,0,"mda",0,99,"Aufhängen, reinlegen, Handy wegpacken."],
+["Lesenacht auf dem Sofa","📖","relax",0,150,1,"en",8,99,"Ein Buch, eine Decke, keine Uhr."],
+["Massage lernen zu zweit","💆","relax",0,60,1,"e",16,99,"Fünf Griffe reichen für einen ganzen Abend."],
+["Waldbaden","🌲","relax",0,120,0,"mda",6,99,"Langsam gehen, riechen, stehen bleiben."],
+["Picknick mit Buch im Schatten","📚","relax",8,120,0,"dae",0,99,"Lesen, dösen, wieder lesen."],
+["Stretching am Fluss","🧘","relax",0,45,0,"m",10,99,"Fünf Übungen, das Wasser neben dir."],
+["Kaffee-Moment ohne Handy","☕","relax",6,60,1,"mda",0,99,"Eine Tasse, ein Fenster, keine Benachrichtigungen."],
+["Sonnenliege im Freibad","🛌","relax",10,180,0,"mda",0,99,"Nicht schwimmen – nur liegen und dösen."],
+["Mandala malen","🌀","relax",5,90,1,"dae",6,99,"Kreise ziehen, bis der Kopf leer wird."],
+["Sternenliege auf der Wiese","🌌","relax",0,90,0,"en",6,99,"Decke ausbreiten und nach oben schauen."],
+["Handyfreier Tag","📵","relax",0,180,1,"mdae",10,99,"Flugmodus an und schauen, was passiert."],
+
+["Geocaching-Suche","🧭","abenteuer",0,150,0,"mdae",5,99,"Schatzsuche mit Handy und Koordinaten."],
+["Nachtwanderung","🌙","abenteuer",0,120,0,"en",8,99,"Taschenlampe an, Augen auf."],
+["Kleine Höhle erkunden","🕳️","abenteuer",5,150,0,"mda",8,99,"Helm, Licht, langsam voran."],
+["Barfuß-Cross über die Wiese","👣","abenteuer",0,90,0,"mda",4,99,"Ohne Schuhe quer über die Wiese."],
+["Kanufahrt auf dem Fluss","🛶","abenteuer",25,180,0,"mda",8,99,"Paddeln, treiben lassen, wiederfinden."],
+["Mit dem Rad ohne Ziel","🚲","abenteuer",0,180,0,"mdae",10,99,"Losfahren und bewusst falsch abbiegen."],
+["Bogenschießen im Verein","🏹","abenteuer",15,150,0,"mda",10,99,"Erster Pfeil, zweiter Pfeil, irgendwann die Mitte."],
+["Mini-Klettersteig im Klettergarten","⛰️","abenteuer",25,180,0,"mda",10,99,"Gesichert klettern, ohne Vorerfahrung."],
+["Nachbardorf neu entdecken","🏘️","abenteuer",5,180,0,"mdae",0,99,"So tun, als wärst du Tourist."],
+["Alte Mühle erforschen","⚙️","abenteuer",3,90,0,"mda",6,99,"Räder, Riemen, Staub – Geschichte zum Anfassen."],
+["Schatzsuche mit Kompass","🗺️","abenteuer",0,180,0,"mda",8,99,"Peilung, Schritte zählen, suchen."],
+["Nachtlager im Garten","⛺","abenteuer",0,180,0,"en",8,99,"Zelt oder Decke, Sterne, kaltes Frühstück."],
+
+["Bowling mit Freunden","🎳","indoor",12,120,1,"dae",6,99,"Zwei Bahnen, vier Spieler, ein Verlierer."],
+["Billard im Vereinslokal","🎱","indoor",10,120,1,"e",12,99,"Ein Tisch, zwei Queues, viel Taktik."],
+["Trampolinhalle","🤸","indoor",15,90,1,"mda",4,60,"Springen, bis die Beine weich werden."],
+["Kino im Dorflichtspielhaus","🎬","indoor",10,150,1,"en",6,99,"Klein, gemütlich, eine Vorstellung."],
+["Escape-Room","🔐","indoor",22,90,1,"mdae",12,99,"60 Minuten, ein Raum, ein Rätsel."],
+["Hörbuch + Puzzle","🎧","indoor",0,120,1,"den",8,99,"Nebenbei puzzeln – der Kopf schaltet ab."],
+["Videospiel-Turnier zuhause","🎮","indoor",0,150,1,"den",8,99,"Fünf Runden, Tabelle auf Papier."],
+["Retro-Spielabend","🕹️","indoor",0,150,1,"den",6,99,"Karten, Konsole, Chips."],
+["Kochen nach Zufallsrezept","🥘","indoor",12,120,1,"e",10,99,"Drei Zutaten aufschreiben, los."],
+["Tanzabend in der Vereinshalle","💃","indoor",5,150,1,"e",14,99,"Egal welcher Stil – Hauptsache Bewegung."],
+
+["VHS-Schnupperkurs","🎓","lernen",12,150,1,"mda",16,99,"Ein Abend, ein Thema, ein neues Hobby."],
+["Sternkunde-Abend in der Sternwarte","🔭","lernen",10,120,1,"e",8,99,"Sternbilder, Planeten, Teleskop."],
+["Reparaturcafé besuchen","🔧","lernen",5,150,1,"mda",10,99,"Kaputtes Teil mitbringen und selbst reparieren."],
+["Erste-Hilfe-Kompaktkurs","🩹","lernen",20,180,1,"mda",14,99,"Auffrischen, was du längst vergessen hast."],
+["Vogelstimmen-Runde","🐦","lernen",0,120,0,"m",8,99,"App an, Ohren auf, zehn Arten erkennen."],
+["Brot backen beim Bäcker","🍞","lernen",15,180,1,"ma",10,99,"Teig kneten, Ofen leihen, warm mitnehmen."],
+["Musikinstrument ausprobieren","🎸","lernen",10,90,1,"dae",8,99,"Drei Akkorde reichen für ein Lied."],
+["Dorfgeschichte aus alten Fotos","📻","lernen",0,90,1,"dae",14,99,"Alte Bilder mit Nachbarn durchgehen."],
+["Gitarrengriffe online lernen","🎼","lernen",0,90,1,"mdae",10,99,"Vier Griffe, ein Video, ein Lied."],
+["Feldflur-Rundgang mit Heimatkunde","🌾","lernen",0,120,0,"mda",8,99,"Warum heißt der Acker, wie er heißt?"]
+];
+
+const ACTIVITIES = RAW.map(function(r, i){
+  return {
+    id:'a' + i, name:r[0], emoji:r[1], cat:r[2], cost:r[3], dur:r[4],
+    indoor:!!r[5], tod:r[6], minAge:r[7], maxAge:r[8], desc:r[9]
+  };
+});
+
+/* ══════════════════ 3. SPOT-TYPEN ══════════════════ */
+const SPOT_TYPES = {
+  viewpoint:{label:'Aussichtspunkt', emoji:'🌄', prio:5, color:'#7c5cff'},
+  peak:     {label:'Gipfel',         emoji:'⛰️', prio:5, color:'#8b5cf6'},
+  castle:   {label:'Burg / Schloss', emoji:'🏰', prio:5, color:'#22d3ee'},
+  tower:    {label:'Turm',           emoji:'🗼', prio:4, color:'#06b6d4'},
+  festival: {label:'Festplatz / Dorffest', emoji:'🎪', prio:4, color:'#f59e0b'},
+  bench:    {label:'Geile Bank',     emoji:'🪑', prio:3, color:'#34d399'},
+  picnic:   {label:'Picknickplatz',  emoji:'🧺', prio:3, color:'#10b981'},
+  market:   {label:'Marktplatz',     emoji:'🏪', prio:3, color:'#fbbf24'},
+  venue:    {label:'Eventlocation',  emoji:'🎤', prio:2, color:'#f472b6'}
+};
+
+const OVERPASS_ENDPOINTS = [
+  'https://overpass.kumi.systems/api/interpreter',
+  'https://overpass-api.de/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter'
+];
+
+const NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
+
+/* ══════════════════ 4. STATE ══════════════════ */
+const LS_RATINGS = 'planlos_ratings_v3';
+const LS_SPOTS   = 'planlos_spots_v1';
+
+const state = {
+  filters:{people:2, budget:25, duration:180, tod:'any', indoor:'any', cats:[], age:25},
+  shuffle:false,
+  ratings:{},
+  map:null,
+  spotLayer:null,
+  userMarker:null,
+  accCircle:null,
+  watchId:null,
+  spotMarkers:{},
+  spots:[],
+  radiusKm:10,
+  userPos:null,
+  loadingSpots:false,
+  busy:false,
+  ipLocating:false
+};
+
+/* ══════════════════ 5. HELFER ══════════════════ */
+function escapeHtml(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+function fmtDur(m){
+  const h = m / 60;
+  return (Number.isInteger(h) ? String(h) : h.toFixed(1).replace('.', ',')) + ' Std';
+}
+function fmtDist(km){
+  if(km < 1) return Math.round(km * 1000) + ' m';
+  return km.toFixed(1).replace('.', ',') + ' km';
+}
+function haversine(lat1, lon1, lat2, lon2){
+  const R = 6371, toRad = function(d){ return d * Math.PI / 180; };
+  const dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
+  const a = Math.sin(dLat/2)**2 +
+            Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon/2)**2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+function logEnvironment(){
+  console.log('[Planlos] Umgebung:', {
+    origin: location.origin, protocol: location.protocol,
+    secureContext: window.isSecureContext,
+    geolocation: ('geolocation' in navigator),
+    leaflet: (typeof L !== 'undefined')
+  });
+}
+
+/* ══════════════════ 6. BEWERTUNGEN & LERNEN ══════════════════ */
+function loadRatings(){
+  try{
+    const raw = localStorage.getItem(LS_RATINGS);
+    state.ratings = raw ? (JSON.parse(raw) || {}) : {};
+  }catch(e){ state.ratings = {}; }
+}
+function saveRatings(){
+  try{ localStorage.setItem(LS_RATINGS, JSON.stringify(state.ratings)); }catch(e){}
+}
+function tagsOf(a){
+  const costBand = a.cost === 0 ? 'gratis' : a.cost <= 10 ? 'billig' : a.cost <= 25 ? 'mittel' : 'teuer';
+  const durBand  = a.dur <= 60 ? 'kurz' : a.dur <= 150 ? 'mittel' : 'lang';
+  return ['cat:' + a.cat, a.indoor ? 'in' : 'out', 'c:' + costBand, 'd:' + durBand];
+}
+function computeTagStats(){
+  const s = {};
+  Object.keys(state.ratings).forEach(function(id){
+    const rec = state.ratings[id];
+    if(!rec || !rec.r) return;
+    (rec.tags || []).forEach(function(t){
+      if(!s[t]) s[t] = {sum:0, n:0};
+      s[t].sum += rec.r;
+      s[t].n++;
+    });
+  });
+  return s;
+}
+function affinity(tag, stats){
+  const prior = 3.0, k = 1.2;
+  const d = stats[tag] || {sum:0, n:0};
+  const mean = (d.sum + prior * k) / (d.n + k);
+  return (mean - 3) / 2;
+}
+function prefOf(a, stats){
+  let sum = 0, wsum = 0;
+  tagsOf(a).forEach(function(t){
+    const w = t.indexOf('cat:') === 0 ? 1.0 : (t === 'in' || t === 'out') ? 0.5 : 0.35;
+    sum += affinity(t, stats) * w;
+    wsum += w;
+  });
+  return wsum ? sum / wsum : 0;
+}
+function passes(a, f){
+  if(a.cost > f.budget) return false;
+  if(a.dur > f.duration) return false;
+  if(f.indoor === 'in' && !a.indoor) return false;
+  if(f.indoor === 'out' && a.indoor) return false;
+  if(f.tod !== 'any' && a.tod.indexOf(f.tod) === -1) return false;
+  if(f.cats.length && f.cats.indexOf(a.cat) === -1) return false;
+  if(f.age < a.minAge || f.age > a.maxAge) return false;
+  return true;
+}
+
+/* ══════════════════ 7. RANKING ══════════════════ */
+function rankActivities(){
+  const f = state.filters;
+  const stats = computeTagStats();
+  const pool = ACTIVITIES.filter(function(a){ return passes(a, f); });
+  if(!pool.length) return {list:[], poolSize:0};
+
+  const scored = pool.map(function(a){
+    const pref = prefOf(a, stats);
+    const budget = Math.max(f.budget, 1);
+    const costFit = f.budget <= 0 ? (a.cost === 0 ? 1 : 0) : Math.max(0, 1 - a.cost / budget);
+    const durFit  = Math.max(0, 1 - a.dur / Math.max(f.duration, 1));
+    const fit = 0.5 * costFit + 0.5 * durFit;
+    const rec = state.ratings[a.id];
+    const novelty = rec ? 0.3 : 1;
+    const rnd = state.shuffle ? Math.random() * 0.3 : 0;
+    const total = 0.50 * pref + 0.30 * fit + 0.35 * novelty + rnd;
+    return {a:a, total:total, match: clamp(Math.round(60 + total * 40), 30, 99)};
+  });
+
+  scored.sort(function(x, y){ return y.total - x.total; });
+
+  const chosen = [];
+  const remaining = scored.slice();
+  const catCount = {};
+  while(chosen.length < 12 && remaining.length){
+    let bi = 0, bv = -Infinity;
+    for(let i = 0; i < remaining.length; i++){
+      const v = remaining[i].total - 0.15 * (catCount[remaining[i].a.cat] || 0);
+      if(v > bv){ bv = v; bi = i; }
+    }
+    const pick = remaining.splice(bi, 1)[0];
+    chosen.push(pick);
+    catCount[pick.a.cat] = (catCount[pick.a.cat] || 0) + 1;
+  }
+  return {list: chosen, poolSize: pool.length};
+}
+
+/* ══════════════════ 8. RENDERING ══════════════════ */
+function cardHtml(item){
+  const a = item.a;
+  const c = CATS[a.cat];
+  const col = CAT_COLORS[a.cat] || '#7c5cff';
+  const rec = state.ratings[a.id];
+  let stars = '';
+  for(let v = 1; v <= 5; v++){
+    stars += '<button type="button" data-v="' + v + '" class="' +
+             (rec && rec.r >= v ? 'on' : '') + '" aria-label="' + v + ' Sterne">★</button>';
+  }
+  return '<article class="card" data-id="' + a.id + '">' +
+    '<div class="card-top">' +
+      '<div class="emoji">' + a.emoji + '</div>' +
+      '<div class="card-head">' +
+        '<h3>' + escapeHtml(a.name) + '</h3>' +
+        '<div class="meta">' +
+          '<span class="badge" style="background:' + col + '22;color:' + col + '">' +
+            c.emoji + ' ' + c.label + '</span>' +
+          '<span>' + (a.cost === 0 ? 'gratis' : a.cost + ' €') + '</span>' +
+          '<span>' + fmtDur(a.dur) + '</span>' +
+          '<span>' + (a.indoor ? 'drinnen' : 'draußen') + '</span>' +
+        '</div>' +
+      '</div>' +
+      '<div class="match">' + item.match + '%</div>' +
+    '</div>' +
+    '<p class="desc">' + escapeHtml(a.desc) + '</p>' +
+    '<div class="card-foot">' +
+      '<div class="stars" data-id="' + a.id + '">' + stars + '</div>' +
+      '<span class="rated-txt">' + (rec ? 'Deine Bewertung: ' + rec.r + '/5' : 'Noch nicht bewertet') + '</span>' +
+    '</div>' +
+  '</article>';
+}
+
+function emptyHtml(){
+  const f = state.filters;
+  const btns = [];
+  if(f.budget < 120)  btns.push('<button class="btn small" data-relax="budget">Budget +25 €</button>');
+  if(f.duration < 480) btns.push('<button class="btn small" data-relax="duration">Zeit +90 min</button>');
+  if(f.cats.length)   btns.push('<button class="btn small" data-relax="cats">Kategorien zurücksetzen</button>');
+  if(f.age !== 25)    btns.push('<button class="btn small" data-relax="age">Alter auf 25</button>');
+  if(f.indoor !== 'any') btns.push('<button class="btn small" data-relax="indoor">Drinnen/Draußen egal</button>');
+  if(f.tod !== 'any') btns.push('<button class="btn small" data-relax="tod">Tageszeit egal</button>');
+  btns.push('<button class="btn small ghost" data-relax="reset">Alles zurücksetzen</button>');
+  return '<div class="empty">' +
+    '<div class="empty-emoji">🤷</div>' +
+    '<h3>Mit diesen Filtern finde ich nichts.</h3>' +
+    '<p>Ich zeige dir nichts Falsches – sag mir, wo ich lockerer sein darf:</p>' +
+    '<div class="empty-btns">' + btns.join('') + '</div>' +
+  '</div>';
+}
+
+function renderResults(){
+  const ranked = rankActivities();
+  const grid = document.getElementById('results');
+  const cnt  = document.getElementById('resultsCount');
+
+  if(!ranked.list.length){
+    grid.innerHTML = emptyHtml();
+    cnt.textContent = '';
+  }else{
+    grid.innerHTML = ranked.list.map(cardHtml).join('');
+    cnt.textContent = '· ' + ranked.list.length + ' von ' + ranked.poolSize + ' passenden Aktivitäten';
+  }
+  updateLearnedInfo();
+}
+
+function updateLearnedInfo(){
+  const el = document.getElementById('learned');
+  if(!el) return;
+  const stats = computeTagStats();
+  const cats = Object.keys(CATS).map(function(k){
+    const s = stats['cat:' + k];
+    if(!s || !s.n) return null;
+    return {k:k, mean: s.sum / s.n};
+  }).filter(Boolean).sort(function(a, b){ return b.mean - a.mean; });
+
+  const total = Object.keys(state.ratings).length;
+  if(!cats.length){
+    el.textContent = '🧠 Noch nichts gelernt – bewerte ein paar Vorschläge mit den Sternen.';
+    return;
+  }
+  const top = cats.slice(0, 3).map(function(c){
+    return CATS[c.k].emoji + ' ' + CATS[c.k].label + ' (Ø ' + c.mean.toFixed(1) + ')';
+  }).join(' · ');
+  el.textContent = '🧠 Gelernt aus ' + total + ' Bewertung' + (total === 1 ? '' : 'en') + ': ' + top;
+}
+
+function paintCard(id){
+  const card = document.querySelector('.card[data-id="' + id + '"]');
+  if(!card) return;
+  const rec = state.ratings[id];
+  const btns = card.querySelectorAll('.stars button');
+  for(let i = 0; i < btns.length; i++){
+    btns[i].classList.toggle('on', !!rec && rec.r >= parseInt(btns[i].dataset.v, 10));
+  }
+  const t = card.querySelector('.rated-txt');
+  if(t) t.textContent = rec ? 'Deine Bewertung: ' + rec.r + '/5' : 'Noch nicht bewertet';
+}
+
+function rate(id, v){
+  const a = ACTIVITIES.find(function(x){ return x.id === id; });
+  if(!a) return;
+  const prev = state.ratings[id];
+  if(prev && prev.r === v){
+    delete state.ratings[id];
+  }else{
+    state.ratings[id] = {r:v, ts:Date.now(), name:a.name, tags:tagsOf(a)};
+  }
+  saveRatings();
+  paintCard(id);
+  updateLearnedInfo();
+}
+
+/* ══════════════════ 9. FILTER-UI ══════════════════ */
+function buildChips(){
+  const wrap = document.getElementById('chips');
+  wrap.innerHTML = Object.keys(CATS).map(function(k){
+    const c = CATS[k];
+    return '<button type="button" class="chip" data-cat="' + k + '">' + c.emoji + ' ' + c.label + '</button>';
+  }).join('');
+  wrap.addEventListener('click', function(e){
+    const b = e.target.closest('.chip');
+    if(!b) return;
+    const k = b.dataset.cat;
+    const i = state.filters.cats.indexOf(k);
+    if(i >= 0) state.filters.cats.splice(i, 1);
+    else state.filters.cats.push(k);
+    b.classList.toggle('on');
+    onFilterChange();
+  });
+}
+
+function syncFilterUI(){
+  const f = state.filters;
+  document.getElementById('peopleVal').textContent = f.people;
+  document.getElementById('budget').value = f.budget;
+  document.getElementById('budgetVal').textContent = f.budget + ' €';
+  document.getElementById('duration').value = f.duration;
+  document.getElementById('durVal').textContent = fmtDur(f.duration);
+  document.getElementById('tod').value = f.tod;
+  document.getElementById('indoor').value = f.indoor;
+  document.getElementById('age').value = f.age;
+  document.getElementById('ageVal').textContent = f.age;
+  document.getElementById('radius').value = state.radiusKm;
+  document.getElementById('radiusVal').textContent = state.radiusKm + ' km';
+  const chips = document.querySelectorAll('#chips .chip');
+  for(let i = 0; i < chips.length; i++){
+    chips[i].classList.toggle('on', f.cats.indexOf(chips[i].dataset.cat) >= 0);
+  }
+}
+
+function onFilterChange(){
+  state.shuffle = false;
+  renderResults();
+}
+
+function applyRelax(what){
+  const f = state.filters;
+  if(what === 'budget')        f.budget = Math.min(120, f.budget + 25);
+  else if(what === 'duration') f.duration = Math.min(480, f.duration + 90);
+  else if(what === 'cats')     f.cats = [];
+  else if(what === 'age')      f.age = 25;
+  else if(what === 'indoor')   f.indoor = 'any';
+  else if(what === 'tod')      f.tod = 'any';
+  else if(what === 'reset'){
+    f.people = 2; f.budget = 25; f.duration = 180;
+    f.tod = 'any'; f.indoor = 'any'; f.cats = []; f.age = 25;
+  }
+  syncFilterUI();
+  renderResults();
+}
+
+/* ══════════════════ 10. KARTE ══════════════════ */
+function initLeafletMap(){
+  if(state.map) return true;
+  if(typeof L === 'undefined'){
+    console.warn('[Planlos] Leaflet nicht geladen.');
+    return false;
+  }
+  const el = document.getElementById('map');
+  state.map = L.map(el, {zoomControl:true, attributionControl:true}).setView([51.16, 10.45], 6);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende'
+  }).addTo(state.map);
+  state.spotLayer = L.layerGroup().addTo(state.map);
+  state.map.on('click', onMapClick);
+  return true;
+}
+
+function renderLegend(){
+  const el = document.getElementById('legend');
+  if(!el) return;
+  el.innerHTML = Object.keys(SPOT_TYPES).map(function(k){
+    const t = SPOT_TYPES[k];
+    return '<span class="lg"><i style="background:' + t.color + '"></i>' + t.emoji + ' ' + t.label + '</span>';
+  }).join('');
+}
+
+function spotIcon(type){
+  const t = SPOT_TYPES[type];
+  return L.divIcon({
+    className: 'spot-pin',
+    html: '<div class="pin" style="--c:' + t.color + '"><span>' + t.emoji + '</span></div>',
+    iconSize: [30, 30],
+    iconAnchor: [15, 15],
+    popupAnchor: [0, -16]
+  });
+}
+
+function popupHtml(s){
+  const t = SPOT_TYPES[s.type];
+  const parts = ['<strong>' + escapeHtml(s.name) + '</strong>'];
+  parts.push('<div class="pop-meta">' + t.emoji + ' ' + t.label + ' · ' + fmtDist(s.dist) + '</div>');
+  if(s.extra){
+    if(s.extra.desc)  parts.push('<div class="pop-desc">' + escapeHtml(s.extra.desc) + '</div>');
+    if(s.extra.hours) parts.push('<div class="pop-desc">🕐 ' + escapeHtml(s.extra.hours) + '</div>');
+    if(s.extra.web && /^https?:\/\//i.test(s.extra.web)){
+      parts.push('<div class="pop-desc"><a href="' + escapeHtml(s.extra.web) +
+                 '" target="_blank" rel="noopener">Website ↗</a></div>');
+    }
+  }
+  parts.push('<a class="pop-route" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=' +
+             s.lat + ',' + s.lng + '">🧭 Route planen</a>');
+  return '<div class="pop">' + parts.join('') + '</div>';
+}
+
+function renderSpotsOnMap(){
+  if(!state.map || !state.spotLayer) return;
+  state.spotLayer.clearLayers();
+  state.spotMarkers = {};
+  state.spots.forEach(function(s){
+    const m = L.marker([s.lat, s.lng], {icon: spotIcon(s.type), bubblingMouseEvents:false});
+    m.bindPopup(popupHtml(s));
+    state.spotLayer.addLayer(m);
+    state.spotMarkers[s.id] = m;
+  });
+}
+
+function renderSpotList(){
+  const el = document.getElementById('spotList');
+  if(!state.spots.length){ el.innerHTML = ''; return; }
+  const list = state.spots.slice().sort(function(a, b){ return a.dist - b.dist; }).slice(0, 40);
+  el.innerHTML = list.map(function(s){
+    const t = SPOT_TYPES[s.type];
+    return '<button type="button" class="spot-item" data-id="' + escapeHtml(s.id) +
+           '" data-lat="' + s.lat + '" data-lng="' + s.lng + '">' +
+      '<span class="spot-emoji" style="background:' + t.color + '22;color:' + t.color + '">' + t.emoji + '</span>' +
+      '<span class="spot-txt"><b>' + escapeHtml(s.name) + '</b>' +
+      '<small>' + t.label + ' · ' + fmtDist(s.dist) + '</small></span>' +
+    '</button>';
+  }).join('');
+}
+
+function setSpots(spots){
+  state.spots = spots;
+  renderSpotsOnMap();
+  renderSpotList();
+  if(spots.length){
+    showMapHint(null);
+  }else{
+    showMapHint('<div class="hint">😶 Nichts gefunden im Radius von ' + state.radiusKm +
+                ' km.<br>Vergrößere den Umkreis.</div>');
+  }
+}
+
+function drawUserMarker(lat, lng, acc, src){
+  if(!state.map) return;
+  if(state.userMarker){
+    try{ state.map.removeLayer(state.userMarker); }catch(e){}
+    state.userMarker = null;
+  }
+  if(state.accCircle){
+    try{ state.map.removeLayer(state.accCircle); }catch(e){}
+    state.accCircle = null;
+  }
+  let cls = 'me';
+  if(src === 'ip') cls = 'me me-ip';
+  else if(src === 'manual' || src === 'address') cls = 'me me-manual';
+
+  state.userMarker = L.marker([lat, lng], {
+    icon: L.divIcon({
+      className:'me-wrap',
+      html:'<div class="' + cls + '"></div>',
+      iconSize:[18,18], iconAnchor:[9,9]
+    }),
+    zIndexOffset: 1000,
+    bubblingMouseEvents:false,
+    interactive:false
+  }).addTo(state.map);
+
+  if(src === 'gps' && acc && acc > 15 && acc < 80000){
+    state.accCircle = L.circle([lat, lng], {
+      radius: acc,
+      color:'#22d3ee', weight:1, opacity:0.55,
+      fillColor:'#22d3ee', fillOpacity:0.07,
+      interactive:false
+    }).addTo(state.map);
+  }
+}
+
+function centerMapOn(lat, lng, radiusKm){
+  if(!state.map) return;
+  const zoom = radiusKm <= 3 ? 14 : radiusKm <= 8 ? 13 : radiusKm <= 15 ? 12 : 11;
+  state.map.setView([lat, lng], zoom);
+}
+
+function showMapHint(html){
+  const el = document.getElementById('mapEmpty');
+  if(!el) return;
+  if(!html){ el.innerHTML = ''; return; }
+  el.innerHTML = html;
+}
+
+function updateLocStatus(kind, pos, city){
+  const el = document.getElementById('locStatus');
+  if(!el) return;
+  let html = '';
+  if(kind === 'waiting'){
+    html = '<span class="muted">🛰️ GPS wird abgefragt … erlaube den Standortzugriff im Browser.</span>';
+  } else if(kind === 'ipwait'){
+    html = '<span class="muted">🌐 Kein GPS – versuche Netzortung (nur grob) …</span>';
+  } else if(kind === 'gps' && pos){
+    const accStr = pos.acc < 1000
+      ? '±' + Math.round(pos.acc) + ' m'
+      : '±' + (pos.acc/1000).toFixed(1).replace('.',',') + ' km';
+    const cls = pos.acc > 3000 ? 'bad' : 'ok';
+    const note = pos.acc > 3000
+      ? ' · <b>sehr grob</b> – evtl. nicht deine echte Nähe. Klick in die Karte zum Korrigieren.'
+      : '';
+    html = '<span class="' + cls + '">🛰️ GPS</span> · ' + accStr +
+           ' · ' + pos.lat.toFixed(5) + ', ' + pos.lng.toFixed(5) + note +
+           (state.watchId != null ? ' · <b>live</b>' : '');
+  } else if(kind === 'ip' && pos){
+    html = '<span class="bad">🌐 Netz-Ortung (nur Stadt-Ebene)</span>' +
+           (city ? ' · ' + escapeHtml(city) : '') +
+           ' · <b>Das ist der Ort deines Providers, nicht dein echter Standort.</b> ' +
+           'Klick in die Karte oder gib eine Adresse ein.';
+  } else if(kind === 'denied'){
+    html = '<span class="bad">🚫 Standort blockiert</span> · ' +
+           'Erlaube den Zugriff über das <b>Schloss-Symbol</b> links in der Adressleiste. ' +
+           'Alternativ: Karte anklicken oder Adresse eingeben.';
+  } else if(kind === 'none'){
+    html = '<span class="bad">📍 Standort nicht ermittelbar</span> · ' +
+           'Klick in die Karte oder gib eine Adresse ein.';
+  } else if(kind === 'manual' && pos){
+    html = '<span class="ok">📌 Manuell gesetzt</span> · ' +
+           pos.lat.toFixed(5) + ', ' + pos.lng.toFixed(5);
+  } else if(kind === 'address' && pos){
+    html = '<span class="ok">📌 Adresse</span> · ' + escapeHtml(city || '') +
+           ' · ' + pos.lat.toFixed(5) + ', ' + pos.lng.toFixed(5);
+  }
+  el.innerHTML = html;
+}
+
+function setLoadButton(mode){
+  const b = document.getElementById('loadSpots');
+  if(!b) return;
+  b.disabled = (mode !== 'idle');
+  if(mode === 'idle')         b.textContent = '📍 Meinen Standort & Spots laden';
+  else if(mode === 'gps')     b.textContent = '🛰️ GPS wird abgefragt …';
+  else if(mode === 'ip')      b.textContent = '🌐 Netzortung läuft …';
+  else if(mode === 'loading') b.textContent = '🔄 Spots werden geladen …';
+}
+
+/* ══════════════════ 11. OVERPASS ══════════════════ */
+function buildOverpassQuery(lat, lng, radiusM){
+  const c = lat.toFixed(5) + ',' + lng.toFixed(5);
+  const a = '(around:' + radiusM + ',' + c + ')';
+  const lines = [
+    'node["tourism"="viewpoint"]' + a + ';',
+    'node["natural"="peak"]' + a + ';',
+    'node["man_made"="tower"]' + a + ';',
+    'node["historic"="castle"]' + a + ';',
+    'way["historic"="castle"]' + a + ';',
+    'node["tourism"="picnic_site"]' + a + ';',
+    'node["amenity"="bench"]["description"]' + a + ';',
+    'node["amenity"="bench"]["note"]' + a + ';',
+    'node["amenity"="bench"]["direction"]' + a + ';',
+    'node["amenity"="bench"]["name"]' + a + ';',
+    'node["amenity"="festival_ground"]' + a + ';',
+    'way["leisure"="festival_ground"]' + a + ';',
+    'node["amenity"="marketplace"]' + a + ';',
+    'way["amenity"="marketplace"]' + a + ';',
+    'node["amenity"="events_venue"]' + a + ';',
+    'way["amenity"="events_venue"]' + a + ';'
+  ];
+  return '[out:json][timeout:90];\n(\n  ' + lines.join('\n  ') + '\n);\nout body center 800;';
+}
+
+function fetchOverpass(query){
+  let idx = 0;
+  function attempt(){
+    if(idx >= OVERPASS_ENDPOINTS.length){
+      return Promise.reject(new Error('Alle Overpass-Server nicht erreichbar'));
+    }
+    const url = OVERPASS_ENDPOINTS[idx++];
+    const ctrl = new AbortController();
+    const timer = setTimeout(function(){ ctrl.abort(); }, 55000);
+    return fetch(url, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+      body: 'data=' + encodeURIComponent(query),
+      signal: ctrl.signal
+    }).then(function(res){
+      clearTimeout(timer);
+      if(!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).catch(function(err){
+      clearTimeout(timer);
+      console.warn('[Planlos] Overpass fehlgeschlagen:', url, err && err.message);
+      return attempt();
+    });
+  }
+  return attempt();
+}
+
+function parseOverpassData(json, lat, lng){
+  const out = [];
+  const seen = {};
+  const els = (json && json.elements) || [];
+
+  for(let i = 0; i < els.length; i++){
+    const el = els[i];
+    const tags = el.tags || {};
+    let type = null;
+
+    if(tags.tourism === 'viewpoint')                              type = 'viewpoint';
+    else if(tags.natural === 'peak')                              type = 'peak';
+    else if(tags.man_made === 'tower')                            type = 'tower';
+    else if(tags.historic === 'castle')                           type = 'castle';
+    else if(tags.tourism === 'picnic_site')                       type = 'picnic';
+    else if(tags.amenity === 'bench')                             type = 'bench';
+    else if(tags.amenity === 'festival_ground' ||
+            tags.leisure === 'festival_ground')                   type = 'festival';
+    else if(tags.amenity === 'marketplace')                       type = 'market';
+    else if(tags.amenity === 'events_venue')                      type = 'venue';
+    if(!type) continue;
+
+    if(type === 'bench' && !(tags.name || tags.description || tags.note || tags.direction)) continue;
+
+    const plat = (typeof el.lat === 'number') ? el.lat : (el.center && el.center.lat);
+    const plon = (typeof el.lon === 'number') ? el.lon : (el.center && el.center.lon);
+    if(typeof plat !== 'number' || typeof plon !== 'number') continue;
+    if(!isFinite(plat) || !isFinite(plon)) continue;
+
+    const name = tags.name || tags.description || tags.note ||
+                 (SPOT_TYPES[type] && SPOT_TYPES[type].label) || 'Spot';
+    const key = type + '|' + plat.toFixed(5) + '|' + plon.toFixed(5);
+    if(seen[key]) continue;
+    seen[key] = true;
+
+    out.push({
+      id: key,
+      type: type,
+      name: name,
+      lat: plat,
+      lng: plon,
+      dist: haversine(lat, lng, plat, plon),
+      extra: {
+        desc: tags.description || tags.note || '',
+        hours: tags.opening_hours || '',
+        web: tags.website || tags['contact:website'] || ''
+      }
+    });
+  }
+  return out;
+}
+
+function finalizeSpots(spots){
+  spots.sort(function(a, b){
+    const pa = SPOT_TYPES[a.type] ? SPOT_TYPES[a.type].prio : 0;
+    const pb = SPOT_TYPES[b.type] ? SPOT_TYPES[b.type].prio : 0;
+    if(pa !== pb) return pb - pa;
+    return a.dist - b.dist;
+  });
+  const perType = {bench:60, picnic:40, viewpoint:45, peak:30, tower:25, castle:25,
+                   festival:30, market:25, venue:25};
+  const counts = {};
+  const out = [];
+  for(let i = 0; i < spots.length; i++){
+    const s = spots[i];
+    counts[s.type] = (counts[s.type] || 0) + 1;
+    const lim = perType[s.type] || 30;
+    if(counts[s.type] > lim) continue;
+    out.push(s);
+    if(out.length >= 220) break;
+  }
+  return out;
+}
+
+/* ══════════════════ 12. SPOT-CACHE ══════════════════ */
+function readCacheAll(){
+  try{
+    const raw = localStorage.getItem(LS_SPOTS);
+    return raw ? (JSON.parse(raw) || {}) : {};
+  }catch(e){ return {}; }
+}
+function writeCacheAll(obj){
+  try{ localStorage.setItem(LS_SPOTS, JSON.stringify(obj)); }catch(e){}
+}
+function cacheKey(lat, lng, r){
+  return lat.toFixed(2) + '|' + lng.toFixed(2) + '|' + r;
+}
+function readCache(k){
+  const all = readCacheAll();
+  const e = all[k];
+  if(!e) return null;
+  if(Date.now() - e.t > 60 * 60 * 1000) return null;
+  return e;
+}
+function writeCache(k, spots){
+  const all = readCacheAll();
+  all[k] = {t: Date.now(), spots: spots};
+  const keys = Object.keys(all).sort(function(a, b){ return all[b].t - all[a].t; }).slice(0, 5);
+  const trimmed = {};
+  keys.forEach(function(kk){ trimmed[kk] = all[kk]; });
+  writeCacheAll(trimmed);
+}
+
+/* ══════════════════ 13. STANDORT ══════════════════ */
+function tryGps(){
+  return new Promise(function(resolve){
+    if(!('geolocation' in navigator)) return resolve({pos:null, reason:'unsupported'});
+
+    function run(opts, allowCoarse){
+      let done = false;
+      function finish(v){ if(!done){ done = true; resolve(v); } }
+      const guard = setTimeout(function(){ finish({pos:null, reason:'timeout'}); }, (opts.timeout || 10000) + 2500);
+      try{
+        navigator.geolocation.getCurrentPosition(
+          function(p){
+            clearTimeout(guard);
+            finish({
+              pos: {
+                lat: p.coords.latitude,
+                lng: p.coords.longitude,
+                acc: p.coords.accuracy || 0
+              },
+              reason: 'ok'
+            });
+          },
+          function(err){
+            clearTimeout(guard);
+            const code = err && err.code;
+            if(code === 1){
+              finish({pos:null, reason:'denied'});
+            } else if(allowCoarse){
+              run({enableHighAccuracy:false, timeout:8000, maximumAge:0}, false);
+            } else {
+              finish({pos:null, reason: code === 3 ? 'timeout' : 'error'});
+            }
+          },
+          opts
+        );
+      }catch(e){
+        clearTimeout(guard);
+        finish({pos:null, reason:'error'});
+      }
+    }
+
+    // 1. Präzise, immer frisch (maximumAge 0)
+    run({enableHighAccuracy:true, timeout:12000, maximumAge:0}, true);
+  });
+}
+
+function fetchJson(url, ms){
+  const ctrl = new AbortController();
+  const timer = setTimeout(function(){ ctrl.abort(); }, ms || 6000);
+  return fetch(url, {signal: ctrl.signal, headers: {'Accept':'application/json'}})
+    .then(function(r){
+      clearTimeout(timer);
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
+    .catch(function(e){
+      clearTimeout(timer);
+      throw e;
+    });
+}
+
+function tryIp(){
+  if(state.ipLocating) return Promise.resolve(null);
+  state.ipLocating = true;
+
+  const services = [
+    function(){
+      return fetchJson('https://ipapi.co/json/').then(function(r){
+        return {lat: parseFloat(r.latitude), lng: parseFloat(r.longitude),
+                city: r.city || '', region: r.region || ''};
+      });
+    },
+    function(){
+      return fetchJson('https://ipwho.is/').then(function(r){
+        return {lat: parseFloat(r.latitude), lng: parseFloat(r.longitude),
+                city: r.city || '', region: r.region || ''};
+      });
+    },
+    function(){
+      return fetchJson('https://ipinfo.io/json').then(function(r){
+        const p = String(r.loc || '').split(',');
+        return {lat: parseFloat(p[0]), lng: parseFloat(p[1]),
+                city: r.city || '', region: r.region || ''};
+      });
+    }
+  ];
+
+  let i = 0;
+  function next(){
+    if(i >= services.length){
+      state.ipLocating = false;
+      return null;
+    }
+    return services[i++]().then(function(p){
+      const ok = p && isFinite(p.lat) && isFinite(p.lng) &&
+                 Math.abs(p.lat) <= 90 && Math.abs(p.lng) <= 180 &&
+                 !(p.lat === 0 && p.lng === 0);
+      if(ok) return p;
+      return next();
+    }).catch(function(){
+      return next();
+    });
+  }
+  return Promise.resolve(next()).then(function(p){
+    state.ipLocating = false;
+    return p || null;
+  });
+}
+
+function startLiveTracking(){
+  if(!('geolocation' in navigator)) return;
+  if(state.watchId != null) return;
+  try{
+    state.watchId = navigator.geolocation.watchPosition(
+      function(p){
+        const pos = {
+          lat: p.coords.latitude,
+          lng: p.coords.longitude,
+          acc: p.coords.accuracy || 0,
+          src: 'gps'
+        };
+        const prev = state.userPos;
+        if(prev && prev.src === 'gps'){
+          const d = haversine(prev.lat, prev.lng, pos.lat, pos.lng);
+          if(d < 0.008 && Math.abs((prev.acc || 0) - pos.acc) < 25) return;
+        }
+        state.userPos = pos;
+        drawUserMarker(pos.lat, pos.lng, pos.acc, 'gps');
+        updateLocStatus('gps', pos);
+      },
+      function(err){ /* still */ },
+      {enableHighAccuracy:true, maximumAge:15000, timeout:20000}
+    );
+  }catch(e){}
+}
+
+function stopLiveTracking(){
+  if(state.watchId != null){
+    try{ navigator.geolocation.clearWatch(state.watchId); }catch(e){}
+    state.watchId = null;
+  }
+}
+
+function geocodeAddress(q){
+  const url = NOMINATIM_URL +
+    '?format=json&limit=1&addressdetails=1&accept-language=de&q=' + encodeURIComponent(q);
+  return fetch(url, {headers: {'Accept': 'application/json'}})
+    .then(function(r){
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function(arr){
+      if(!arr || !arr.length) return null;
+      const it = arr[0];
+      const lat = parseFloat(it.lat), lon = parseFloat(it.lon);
+      if(!isFinite(lat) || !isFinite(lon)) return null;
+      return {lat: lat, lng: lon, label: it.display_name || q};
+    });
+}
+
+/* ══════════════════ 14. SPOTS LADEN ══════════════════ */
+function loadSpotsForLocation(lat, lng, centerMap, acc, src){
+  if(!initLeafletMap()){
+    showMapHint('<div class="hint">😕 Die Karte konnte nicht geladen werden (Leaflet fehlt).</div>');
+    return Promise.resolve();
+  }
+  if(state.loadingSpots) return Promise.resolve();
+  state.loadingSpots = true;
+  state.userPos = {lat: lat, lng: lng, acc: acc || 0, src: src || 'manual'};
+
+  if(centerMap) centerMapOn(lat, lng, state.radiusKm);
+  drawUserMarker(lat, lng, acc || 0, src || 'manual');
+
+  const radiusKm = state.radiusKm;
+  const radiusM  = Math.round(radiusKm * 1000);
+  const key = cacheKey(lat, lng, radiusKm);
+
+  const cached = readCache(key);
+  if(cached && cached.spots){
+    setSpots(cached.spots);
+    state.loadingSpots = false;
+    setLoadButton('idle');
+    return Promise.resolve();
+  }
+
+  setLoadButton('loading');
+  showMapHint('<div class="hint"><span class="spinner"></span> Suche Spots im Umkreis von ' +
+              radiusKm + ' km …</div>');
+
+  const q = buildOverpassQuery(lat, lng, radiusM);
+  return fetchOverpass(q).then(function(json){
+    let spots = parseOverpassData(json, lat, lng);
+    spots = finalizeSpots(spots);
+    writeCache(key, spots);
+    setSpots(spots);
+  }).catch(function(err){
+    console.error('[Planlos] Overpass-Fehler:', err);
+    showMapHint('<div class="hint">😕 Die Spot-Suche antwortet gerade nicht.<br>' +
+                'Versuch es nochmal oder vergrößere den Umkreis.</div>');
+  }).then(function(){
+    state.loadingSpots = false;
+    setLoadButton('idle');
+  });
+}
+
+function locateAndLoad(){
+  if(state.busy) return;
+  state.busy = true;
+  stopLiveTracking();
+
+  setLoadButton('gps');
+  updateLocStatus('waiting');
+  showMapHint('<div class="hint"><span class="spinner"></span> GPS-Ortung läuft … ' +
+              '(erlaube den Standortzugriff im Browser)</div>');
+
+  tryGps().then(function(res){
+    if(res.pos) return {pos: res.pos, source:'gps'};
+    if(res.reason === 'denied') return {pos: null, source:'denied'};
+    setLoadButton('ip');
+    updateLocStatus('ipwait');
+    showMapHint('<div class="hint"><span class="spinner"></span> Kein GPS – versuche Netzortung (nur grob) …</div>');
+    return tryIp().then(function(p){
+      if(p) return {pos: p, source:'ip'};
+      return {pos: null, source:'none'};
+    });
+  }).then(function(res){
+    if(!res.pos){
+      if(res.source === 'denied'){
+        updateLocStatus('denied');
+        showMapHint('<div class="hint">🚫 <b>Standort blockiert.</b><br>' +
+          'Erlaube den Zugriff über das <b>Schloss-Symbol</b> links in der Adressleiste und lade neu.<br>' +
+          'Alternativ: <b>klick in die Karte</b> oder gib unten eine Adresse ein.</div>');
+      } else {
+        updateLocStatus('none');
+        showMapHint('<div class="hint">📍 Standort konnte nicht ermittelt werden.<br>' +
+          '<b>Klick in die Karte</b> oder gib unten eine Adresse ein.</div>');
+      }
+      return;
+    }
+    if(res.source === 'gps'){
+      const p = res.pos;
+      return loadSpotsForLocation(p.lat, p.lng, true, p.acc, 'gps').then(function(){
+        updateLocStatus('gps', p);
+        startLiveTracking();
+      });
+    } else {
+      const p = res.pos;
+      return loadSpotsForLocation(p.lat, p.lng, true, 0, 'ip').then(function(){
+        updateLocStatus('ip', p, p.city);
+      });
+    }
+  }).catch(function(err){
+    console.error('[Planlos] Standortfehler:', err);
+    updateLocStatus('none');
+    showMapHint('<div class="hint">📍 Standort konnte nicht ermittelt werden.<br>' +
+                '<b>Klick in die Karte</b> oder gib eine Adresse ein.</div>');
+  }).then(function(){
+    state.busy = false;
+    setLoadButton('idle');
+  });
+}
+
+function searchAddress(){
+  const inp = document.getElementById('addrInput');
+  const q = (inp.value || '').trim();
+  if(!q) return;
+  const btn = document.getElementById('addrBtn');
+  btn.disabled = true;
+  btn.textContent = '🔍 Suche …';
+  stopLiveTracking();
+  geocodeAddress(q).then(function(res){
+    if(!res){
+      alert('Adresse nicht gefunden. Versuch es mit „Straße Hausnummer, Stadt" oder nur dem Ort.');
+      return;
+    }
+    updateLocStatus('address', res, res.label);
+    return loadSpotsForLocation(res.lat, res.lng, true, 0, 'address');
+  }).catch(function(err){
+    console.error('[Planlos] Adresssuche:', err);
+    alert('Adresssuche fehlgeschlagen. Prüfe deine Internetverbindung.');
+  }).then(function(){
+    btn.disabled = false;
+    btn.textContent = '🔍 Ort suchen';
+  });
+}
+
+function hasOpenPopup(){
+  return !!(state.map && state.map.getContainer().querySelector('.leaflet-popup'));
+}
+
+function onMapClick(e){
+  if(!state.map) return;
+  if(state.loadingSpots) return;
+  if(hasOpenPopup()) return;
+  stopLiveTracking();
+  const pos = {lat: e.latlng.lat, lng: e.latlng.lng};
+  updateLocStatus('manual', pos);
+  loadSpotsForLocation(pos.lat, pos.lng, false, 0, 'manual');
+}
+
+/* ══════════════════ 15. RADIUS / REFRESH ══════════════════ */
+let radiusTimer = null;
+function debouncedMapRefresh(){
+  if(radiusTimer) clearTimeout(radiusTimer);
+  radiusTimer = setTimeout(function(){
+    if(!state.userPos || !state.map) return;
+    if(state.loadingSpots) return;
+    const p = state.userPos;
+    stopLiveTracking();
+    loadSpotsForLocation(p.lat, p.lng, false, p.acc, p.src);
+  }, 700);
+}
+
+/* ══════════════════ 16. PERMISSIONS-HINWEIS ══════════════════ */
+function initPermissionWatch(){
+  if(!navigator.permissions || !navigator.permissions.query) return;
+  try{
+    navigator.permissions.query({name:'geolocation'}).then(function(st){
+      if(st.state === 'denied'){
+        updateLocStatus('denied');
+      }
+    }).catch(function(){});
+  }catch(e){}
+}
+
+/* ══════════════════ 17. EVENTS ══════════════════ */
+function bindEvents(){
+  const $ = function(id){ return document.getElementById(id); };
+
+  $('pMinus').addEventListener('click', function(){
+    state.filters.people = Math.max(1, state.filters.people - 1);
+    $('peopleVal').textContent = state.filters.people;
+    onFilterChange();
+  });
+  $('pPlus').addEventListener('click', function(){
+    state.filters.people = Math.min(20, state.filters.people + 1);
+    $('peopleVal').textContent = state.filters.people;
+    onFilterChange();
+  });
+
+  $('budget').addEventListener('input', function(){
+    state.filters.budget = parseInt(this.value, 10);
+    $('budgetVal').textContent = state.filters.budget + ' €';
+    onFilterChange();
+  });
+
+  $('duration').addEventListener('input', function(){
+    state.filters.duration = parseInt(this.value, 10);
+    $('durVal').textContent = fmtDur(state.filters.duration);
+    onFilterChange();
+  });
+
+  $('tod').addEventListener('change', function(){
+    state.filters.tod = this.value;
+    onFilterChange();
+  });
+
+  $('indoor').addEventListener('change', function(){
+    state.filters.indoor = this.value;
+    onFilterChange();
+  });
+
+  $('age').addEventListener('input', function(){
+    state.filters.age = parseInt(this.value, 10);
+    $('ageVal').textContent = state.filters.age;
+    onFilterChange();
+  });
+
+  $('results').addEventListener('click', function(e){
+    const star = e.target.closest('.stars button');
+    if(star){
+      const wrap = star.closest('.stars');
+      rate(wrap.dataset.id, parseInt(star.dataset.v, 10));
+      return;
+    }
+    const relax = e.target.closest('[data-relax]');
+    if(relax){
+      applyRelax(relax.dataset.relax);
+    }
+  });
+
+  $('shuffleBtn').addEventListener('click', function(){
+    state.shuffle = true;
+    renderResults();
+  });
+
+  $('resortBtn').addEventListener('click', function(){
+    state.shuffle = false;
+    renderResults();
+  });
+
+  $('clearRatings').addEventListener('click', function(){
+    const n = Object.keys(state.ratings).length;
+    if(!n){ alert('Du hast noch nichts bewertet.'); return; }
+    if(confirm('Alle ' + n + ' Bewertungen löschen? Das KI-Gedächtnis wird zurückgesetzt.')){
+      state.ratings = {};
+      saveRatings();
+      renderResults();
+    }
+  });
+
+  $('radius').addEventListener('input', function(){
+    state.radiusKm = parseInt(this.value, 10);
+    $('radiusVal').textContent = state.radiusKm + ' km';
+    debouncedMapRefresh();
+  });
+
+  $('loadSpots').addEventListener('click', locateAndLoad);
+
+  $('addrBtn').addEventListener('click', searchAddress);
+  $('addrInput').addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); searchAddress(); }
+  });
+
+  $('spotList').addEventListener('click', function(e){
+    const btn = e.target.closest('.spot-item');
+    if(!btn) return;
+    const lat = parseFloat(btn.dataset.lat);
+    const lng = parseFloat(btn.dataset.lng);
+    if(!state.map || !isFinite(lat) || !isFinite(lng)) return;
+    state.map.setView([lat, lng], 16);
+    const mk = state.spotMarkers[btn.dataset.id];
+    if(mk) mk.openPopup();
+  });
+}
+
+/* ══════════════════ 18. INIT ══════════════════ */
+function init(){
+  loadRatings();
+  buildChips();
+  syncFilterUI();
+  bindEvents();
+  renderLegend();
+  logEnvironment();
+  initLeafletMap();
+  initPermissionWatch();
+  showMapHint('<div class="hint">👉 Klick auf <b>„Meinen Standort &amp; Spots laden"</b> – ' +
+              'oder klick direkt in die Karte / gib unten eine Adresse ein.</div>');
+  renderResults();
+}
+
+if(document.readyState === 'loading'){
+  document.addEventListener('DOMContentLoaded', init);
+}else{
+  init();
+}
+
+})();
+</script>
+</body>
+</html>
